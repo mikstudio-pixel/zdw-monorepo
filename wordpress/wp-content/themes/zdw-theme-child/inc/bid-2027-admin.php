@@ -456,11 +456,19 @@ add_action( 'admin_post_zdw_bid_export_zip', static function () {
 	require_once ABSPATH . 'wp-admin/includes/file.php';
 	$slug    = sanitize_title( get_the_title( $post_id ) ) ?: ( 'registrace-' . $post_id );
 	$tmp_zip = wp_tempnam( $slug . '.zip' );
-	$zip     = new ZipArchive();
-	if ( ! $tmp_zip || true !== $zip->open( $tmp_zip, ZipArchive::OVERWRITE ) ) {
-		if ( $tmp_zip ) {
+	if ( ! $tmp_zip ) {
+		wp_die( esc_html__( 'Nepodařilo se vytvořit ZIP archiv.', 'zdw' ), 500 );
+	}
+
+	// A disconnected client can stop readfile() before normal cleanup runs.
+	register_shutdown_function( static function () use ( $tmp_zip ) {
+		if ( is_file( $tmp_zip ) ) {
 			wp_delete_file( $tmp_zip );
 		}
+	} );
+
+	$zip = new ZipArchive();
+	if ( true !== $zip->open( $tmp_zip, ZipArchive::OVERWRITE ) ) {
 		wp_die( esc_html__( 'Nepodařilo se vytvořit ZIP archiv.', 'zdw' ), 500 );
 	}
 
