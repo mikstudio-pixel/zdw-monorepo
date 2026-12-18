@@ -24,7 +24,7 @@ jobs:
       - run: composer validate --strict
       - run: composer test
   liquid-studio:
-    runs-on: macos-14
+    runs-on: macos-15
     defaults:
       run:
         working-directory: liquid-studio

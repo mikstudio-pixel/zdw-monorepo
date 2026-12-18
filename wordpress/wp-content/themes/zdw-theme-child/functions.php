@@ -6,6 +6,10 @@
 
 defined( 'ABSPATH' ) || exit;
 
+if ( is_admin() ) {
+	require_once __DIR__ . '/inc/bid-2027-admin.php';
+}
+
 /**
  * Load the licensed Roobert files from the child theme after the parent font
  * declarations. This keeps local and production rendering independent of
